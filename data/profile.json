@@ -221,12 +221,8 @@
       ],
       "proof": [
         {
-          "label": "Open the live dashboard",
+          "label": "Open the live dashboard (with 3D charts)",
           "url": "https://shobitham1005-jpg.github.io/natural-gas-storage-valuation/dashboard.html"
-        },
-        {
-          "label": "Rotate the 3D value surface",
-          "url": "https://shobitham1005-jpg.github.io/natural-gas-storage-valuation/storage_value_3d.html"
         },
         {
           "label": "View the code on GitHub",
