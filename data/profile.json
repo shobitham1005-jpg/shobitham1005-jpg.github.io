@@ -30,9 +30,9 @@
       "label": "finance and management programs"
     },
     {
-      "value": 7,
+      "value": 8,
       "suffix": "",
-      "label": "projects across consulting, research, modeling, Python and a hackathon"
+      "label": "projects across consulting, research, modeling, Python, quant and a hackathon"
     }
   ],
   "headings": {
@@ -42,7 +42,7 @@
     ],
     "projects": [
       "Theory put to work",
-      "A field project, academic work and an internship, each starting from a real question. Open any overview for the detail."
+      "A field project, quant models on real market data, academic work and an internship, each starting from a real question. Open any overview for the detail."
     ],
     "experience": [
       "Where I kept the funds accurate",
@@ -195,6 +195,121 @@
           ]
         ],
         "note": "From public fund documentation and press coverage, 2026."
+      },
+      "hook": {
+        "text": "Tokenized funds grew from under $1B to $15B+ in two years. So why can't everyday savers buy them?",
+        "url": "project.html?p=bbh"
+      }
+    },
+    {
+      "title": "Natural gas storage valuation: pricing a storage contract with Henry Hub data",
+      "type": "Python",
+      "org": "Independent quant project",
+      "period": "Dec 2026",
+      "question": "What is a natural gas storage contract worth, and can a price forecast tell you?",
+      "theory": "Time-series modeling (trend plus seasonality), cash-flow valuation of a physical contract, backtesting and real-option thinking.",
+      "bullets": [
+        "Modeled 143 months of Henry Hub spot prices (2015–2026) with a linear trend and a 12-month seasonal cycle, and tested it on a 12-month holdout",
+        "Built a function that values any storage contract from its injection and withdrawal dates, capacity, rent, fees and transport costs",
+        "Tested 132 buy and sell month combinations, then checked the best window year by year to rule out a lucky backtest",
+        "Explained the price moves the model cannot see: COVID in 2020, the 2022 energy crisis, the 2024 low, LNG exports in 2025 and Winter Storm Fern in January 2026"
+      ],
+      "results": [
+        "On the model's smooth forecast, a sample 2027 contract loses $0.21M: the expected seasonal spread does not cover carrying costs",
+        "The same contract on actual prices earned $2.35M in 2025/26 and $1.36M in 2024/25: storage earns its money from volatility and shocks",
+        "Buying April to June and selling in January was profitable in 7 of 11 years, but one bad year (2022) lost $5.4M, so the spread should be hedged with futures"
+      ],
+      "proof": [
+        {
+          "label": "Open the live dashboard",
+          "url": "https://shobitham1005-jpg.github.io/natural-gas-storage-valuation/dashboard.html"
+        },
+        {
+          "label": "Rotate the 3D value surface",
+          "url": "https://shobitham1005-jpg.github.io/natural-gas-storage-valuation/storage_value_3d.html"
+        },
+        {
+          "label": "View the code on GitHub",
+          "url": "https://github.com/shobitham1005-jpg/natural-gas-storage-valuation"
+        }
+      ],
+      "tags": [
+        "Python",
+        "Time-series modeling",
+        "Commodity valuation",
+        "Backtesting",
+        "Risk analysis",
+        "Data visualization"
+      ],
+      "id": "gas-storage",
+      "overview": [
+        "Framed as a request from a commodity trading desk: estimate the natural gas price for any date, then value a client's storage contract. Gas is cheap in summer and expensive in winter, so storage lets a company buy, hold and sell later.",
+        "The price model fits a trend and a 12-month seasonal cycle to Henry Hub monthly prices, leaving out the 2021–2023 crisis so one shock does not distort the normal pattern. It finds a flat long-run trend (+$0.04 a year), a seasonal swing of about ±$0.26 and a holdout error of $0.78.",
+        "The valuation function counts every cash flow (purchases, sales, rent, injection and withdrawal fees, transport) and respects the facility's capacity. On the smooth forecast a sample contract loses money, but on real prices the same contract made millions in years with big winter spikes.",
+        "The conclusion: a point forecast only captures intrinsic value. Storage is an option on the seasonal spread, so much of its value comes from flexibility and volatility, which is why trading desks value it with the futures curve and option methods rather than an average forecast."
+      ],
+      "category": "Quant projects",
+      "blurb": "A Python price model for Henry Hub natural gas and a storage contract valuation, with backtests, robustness checks and a live dashboard you can rotate in 3D.",
+      "table": {
+        "head": [
+          "Contract (1M MMBtu, after costs)",
+          "Buy",
+          "Sell",
+          "Value"
+        ],
+        "rows": [
+          [
+            "Forward 2027, model forecast",
+            "Apr–May 2027",
+            "Oct–Nov 2027",
+            "−$0.21M"
+          ],
+          [
+            "2025/26, actual prices",
+            "May–Jun 2025",
+            "Dec 2025–Jan 2026",
+            "+$2.35M"
+          ],
+          [
+            "2024/25, actual prices",
+            "Mar–Apr 2024",
+            "Dec 2024–Jan 2025",
+            "+$1.36M"
+          ]
+        ],
+        "note": "Henry Hub monthly spot prices from FRED (EIA). Rent $50K a month, fees $0.01 per MMBtu each way, transport $25K per trip."
+      },
+      "figures": [
+        {
+          "src": "https://shobitham1005-jpg.github.io/natural-gas-storage-valuation/dashboard_preview.png",
+          "caption": "Project dashboard: price model, costs, contract values, robustness checks and two 3D views."
+        },
+        {
+          "src": "https://shobitham1005-jpg.github.io/natural-gas-storage-valuation/task1_model.png",
+          "caption": "Henry Hub prices against the trend plus seasonality model and its 12-month forecast. Shaded: the 2021–23 crisis, left out of the fit."
+        },
+        {
+          "src": "https://shobitham1005-jpg.github.io/natural-gas-storage-valuation/storage_value_heatmap.png",
+          "caption": "Median contract value for every buy and sell month, 2015–2026. Only spring-to-January windows clear the costs."
+        }
+      ],
+      "code": [
+        {
+          "title": "1. Trend plus seasonality model",
+          "code": "# Price(t) = a + b*t + c*sin(2*pi*t/12) + d*cos(2*pi*t/12)\ndef design_matrix(t):\n    return np.column_stack([np.ones_like(t), t,\n                            np.sin(2 * np.pi * t / 12),\n                            np.cos(2 * np.pi * t / 12)])\n\ncoef, *_ = np.linalg.lstsq(design_matrix(train[\"t\"]), train[\"Prices\"], rcond=None)"
+        },
+        {
+          "title": "2. Price for any date",
+          "code": "def estimate_price(date):\n    if first_date <= date <= last_date:\n        return np.interp(t, df[\"t\"], df[\"Prices\"])   # inside the data: interpolate\n    return design_matrix([t]) @ coef                   # up to 12 months ahead: model"
+        },
+        {
+          "title": "3. Value a storage contract",
+          "code": "for date, kind in events:                     # injections and withdrawals in date order\n    price = estimate_price(date)\n    if kind == \"inject\":\n        volume = min(volume_per_injection, max_storage - stored)\n        cash -= volume * price\n    else:\n        volume = min(volume_per_withdrawal, stored)\n        cash += volume * price\n\nvalue = cash - fees - transport - rent"
+        }
+      ],
+      "hook": {
+        "text": "A smooth forecast says this contract loses $0.21M. Real winter spikes made it worth $2.35M. See why",
+        "url": "https://shobitham1005-jpg.github.io/natural-gas-storage-valuation/dashboard.html"
       }
     },
     {
@@ -304,6 +419,10 @@
           ]
         ],
         "note": "Risk-free rate 4.26%, market risk premium 5.50%, tax rate 21%. Group project."
+      },
+      "hook": {
+        "text": "Why we left Celsius out of the portfolio: a 1.81 beta and a 13.75% WACC",
+        "url": "Beverage_Equity_Project_Report.pdf"
       }
     },
     {
@@ -386,6 +505,10 @@
           ]
         ],
         "note": "Key outputs from the workbook. The full model is in the Excel download."
+      },
+      "hook": {
+        "text": "$100.10 fair value against a $92.65 share price, and the model still says HOLD",
+        "url": "project.html?p=chd-model"
       }
     },
     {
@@ -513,7 +636,11 @@
           "title": "3. Measure return and risk",
           "code": "daily_returns = prices.pct_change().dropna()\ntotal_return = (prices[column].iloc[-1] / prices[column].iloc[0]) - 1\nvolatility = daily_returns[column].std() * np.sqrt(period_days)\nexcess_returns = daily_returns[column].mean() * period_days - rf_rate\nsharpe = excess_returns / volatility if volatility != 0 else 0\ncumulative = (1 + daily_returns[column]).cumprod()\nrunning_max = cumulative.expanding().max()\ndrawdown = (cumulative - running_max) / running_max\nmax_drawdown = drawdown.min()"
         }
-      ]
+      ],
+      "hook": {
+        "text": "Big Tech beat the S&P 500 by 6.9 points. On a risk-adjusted basis it was a tie",
+        "url": "project.html?p=stock-portfolio"
+      }
     },
     {
       "title": "Arista Networks (ANET) stock pitch",
@@ -548,7 +675,11 @@
         "Prices and data are as of April 7, 2026, and the memo was prepared with Perplexity. It is a research exercise, not investment advice."
       ],
       "category": "Academic projects",
-      "blurb": "A Strong Buy pitch on Arista Networks with a $175 target, scenario DCF, peer comparison and a falsifiable catalyst. A research exercise as of April 2026, not investment advice."
+      "blurb": "A Strong Buy pitch on Arista Networks with a $175 target, scenario DCF, peer comparison and a falsifiable catalyst. A research exercise as of April 2026, not investment advice.",
+      "hook": {
+        "text": "Strong Buy, $175 target: the case for owning AI data-center networking through Arista",
+        "url": "https://lnkd.in/p/gdBAiBDg"
+      }
     },
     {
       "title": "Impact Activation: Brandeis DeisHack hackathon",
@@ -585,7 +716,11 @@
         "Our team built Impact Activation, a data pipeline that captures, stores and activates impact stories. It combined a Python GUI so non-technical staff can enter data, a relational database to prevent data loss, and visualizations that turn the data into ROI narratives. My part was the strategic visualizations in Power BI and Tableau."
       ],
       "category": "Academic projects",
-      "blurb": "Impact Activation, a data pipeline built for SVP Boston at Brandeis's hackathon. I created the Power BI and Tableau visualizations that turn raw data into ROI narratives."
+      "blurb": "Impact Activation, a data pipeline built for SVP Boston at Brandeis's hackathon. I created the Power BI and Tableau visualizations that turn raw data into ROI narratives.",
+      "hook": {
+        "text": "How raw community data became an ROI story funders can act on",
+        "url": "https://lnkd.in/p/gzfecFqF"
+      }
     },
     {
       "title": "Summer internship: applications of rubber in home appliances",
@@ -609,7 +744,11 @@
         "I researched demand for rubber products in the home appliance industry and presented the findings."
       ],
       "category": "Internship",
-      "blurb": "A summer internship researching demand for rubber products in the home appliance industry at Mysore Polymers & Rubber Products Limited."
+      "blurb": "A summer internship researching demand for rubber products in the home appliance industry at Mysore Polymers & Rubber Products Limited.",
+      "hook": {
+        "text": "Where rubber shows up in your home appliances, and whether the demand is there",
+        "url": "project.html?p=mypol-internship"
+      }
     }
   ],
   "skills": {
